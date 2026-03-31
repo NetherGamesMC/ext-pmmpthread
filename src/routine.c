@@ -107,6 +107,19 @@ static void* pmmpthread_routine(pmmpthread_routine_arg_t* routine) {
 	pmmpthread_object_t* ts_obj = thread->ts_obj;
 	pmmpthread_monitor_t* ready = &routine->ready;
 
+#ifndef _WIN32
+	{
+		char name[16];
+		size_t name_len = ZSTR_LEN(thread->std.ce->name);
+		if (name_len > 15) {
+			name_len = 15;
+		}
+		memcpy(name, ZSTR_VAL(thread->std.ce->name), name_len);
+		name[name_len] = '\0';
+		pthread_setname_np(pthread_self(), name);
+	}
+#endif
+
 	if (pmmpthread_prepared_startup(ts_obj, ready, thread->std.ce, thread_options) == SUCCESS) {
 		pmmpthread_queue done_tasks_cache;
 		memset(&done_tasks_cache, 0, sizeof(pmmpthread_queue));
